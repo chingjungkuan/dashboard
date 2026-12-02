@@ -323,6 +323,148 @@ main {
   flex-shrink: 0;
 }
 
+/* ── 多益進度卡片（Home） ──────────────────────── */
+.toeic-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-6);
+  margin-bottom: var(--spacing-6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+.toeic-card[hidden] { display: none; }
+.toeic-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
+  opacity: 0.8;
+}
+.toeic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-6);
+}
+.toeic-heading { display: flex; align-items: center; gap: var(--spacing-3); min-width: 0; }
+.toeic-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+}
+.toeic-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-foreground);
+}
+.toeic-sub { margin: 2px 0 0; font-size: var(--font-size-sm); color: var(--color-muted-foreground); }
+.toeic-open {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-hover);
+  color: var(--color-foreground);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.toeic-open:hover { background: var(--color-surface-hover); border-color: var(--color-primary); color: var(--color-primary); }
+.toeic-open:active { transform: translateY(1px); }
+.toeic-open:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.toeic-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--spacing-8);
+  align-items: start;
+}
+.toeic-count { padding-right: var(--spacing-8); border-right: 1px solid var(--color-border); min-width: 120px; }
+.toeic-days {
+  font-family: 'Outfit', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.toeic-days-text { font-size: var(--font-size-3xl); }
+.toeic-unit { margin-left: var(--spacing-1); font-size: var(--font-size-base); color: var(--color-muted-foreground); }
+.toeic-count p { margin: var(--spacing-2) 0 0; font-size: var(--font-size-sm); color: var(--color-muted-foreground); }
+
+.toeic-bars { display: grid; gap: var(--spacing-5); }
+.toeic-bar-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-muted-foreground);
+}
+.toeic-bar-label strong {
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+.toeic-bar-label em,
+.toeic-facts em { font-style: normal; margin-left: var(--spacing-2); font-size: var(--font-size-xs); color: var(--color-muted-foreground); }
+.toeic-card .is-ok { color: var(--color-success); }
+.toeic-track {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+}
+.toeic-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--gradient-progress);
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.toeic-goal {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-foreground);
+}
+.toeic-bar-note { margin-top: var(--spacing-2); font-size: var(--font-size-xs); color: var(--color-muted-foreground); }
+
+.toeic-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-3); }
+.toeic-facts li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--spacing-2); font-size: var(--font-size-sm); }
+.toeic-facts li > span { width: 4.5rem; flex-shrink: 0; color: var(--color-muted-foreground); }
+.toeic-facts strong { font-weight: 500; color: var(--color-foreground); min-width: 0; }
+.toeic-facts em { margin-left: 0; }
+.toeic-foot { margin: var(--spacing-5) 0 0; font-size: var(--font-size-xs); color: var(--color-muted-foreground); text-align: right; }
+
+@media (max-width: 1100px) {
+  .toeic-body { grid-template-columns: auto minmax(0, 1fr); }
+  .toeic-facts { grid-column: 1 / -1; padding-top: var(--spacing-5); border-top: 1px solid var(--color-border); }
+}
+
 .dashboard-header {
   display: flex;
   flex-direction: row;
@@ -1848,6 +1990,14 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   .main-content { width: 100%; }
 
   .home-charts { grid-template-columns: 1fr; }
+
+  .toeic-card { padding: var(--spacing-5); }
+  .toeic-head { flex-wrap: wrap; margin-bottom: var(--spacing-5); }
+  .toeic-body { grid-template-columns: 1fr; gap: var(--spacing-5); }
+  .toeic-count { padding: 0 0 var(--spacing-5); border-right: 0; border-bottom: 1px solid var(--color-border); display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--spacing-1); }
+  .toeic-count p { margin: 0 0 0 var(--spacing-2); }
+  .toeic-days { font-size: 2.75rem; }
+  .toeic-foot { text-align: left; }
 
   #view-home .dashboard-header { padding: var(--spacing-4) 0; }
   .dashboard-avatar { width: 56px; height: 56px; }

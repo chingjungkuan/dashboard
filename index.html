@@ -95,6 +95,8 @@
               <p class="dashboard-subtitle">個人生活追蹤</p>
             </div>
           </div>
+          <!-- 多益進度：資料由多益每日題本排程寫進 data/toeic.json -->
+          <section class="toeic-card" id="toeic-card" aria-labelledby="toeic-title" hidden></section>
           <div class="home-charts">
             <div class="chart-card" id="chart-type"></div>
             <div class="chart-card" id="chart-cuisine"></div>
@@ -3634,7 +3636,97 @@ B) 風格描述（如「復古海報感」「乾淨現代的無襯線」）→ �
         lucide.createIcons();
       };
 
+      // ── 多益進度卡片 ─────────────────────────────────
+      // data/toeic.json 由 lucy-agent 的多益每日題本排程每天早上更新；倒數天數在這裡即時算
+      const TOEIC_PAGE = 'https://claude.ai/artifact/MAHki9v11sPmjMU9iTz3yx';
+      const toeicEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const taipeiToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+      const toeicDate = d => { const [, m, day] = d.split('-').map(Number); const wd = '日一二三四五六'[new Date(d + 'T00:00:00Z').getUTCDay()]; return `${m}/${day}（${wd}）`; };
+
+      const toeicBar = (label, x, goal) => {
+        const r = x && x.t ? x.c / x.t : null;
+        const pct = r === null ? null : Math.round(r * 100);
+        const ok = r !== null && r >= goal;
+        return `
+          <div class="toeic-bar">
+            <div class="toeic-bar-label">
+              <span>${label}</span>
+              <span><strong class="${ok ? 'is-ok' : ''}">${pct === null ? '—' : pct + '%'}</strong><em>目標 ${Math.round(goal * 100)}%</em></span>
+            </div>
+            <div class="toeic-track" role="img" aria-label="${label}正確率 ${pct === null ? '還沒有資料' : pct + '%'}，目標 ${Math.round(goal * 100)}%">
+              <div class="toeic-fill" style="width:${pct || 0}%"></div>
+              <span class="toeic-goal" style="left:${goal * 100}%"></span>
+            </div>
+            <div class="toeic-bar-note">${x && x.t ? `答對 ${x.c} / ${x.t} 題` : '還沒有對過答案'}</div>
+          </div>`;
+      };
+
+      const renderToeicCard = (data) => {
+        const el = document.getElementById('toeic-card');
+        if (!el) return;
+        const exam = (data && data.exam) || '2027-01-31';
+        const page = (data && typeof data.page === 'string' && data.page.startsWith('https://')) ? data.page : TOEIC_PAGE;
+        const today = taipeiToday();
+        const left = Math.round((Date.parse(exam) - Date.parse(today)) / 864e5);
+        const goal = (data && data.goal) || { listening: 0.75, reading: 0.70 };
+        const quizzes = (data && Array.isArray(data.quizzes)) ? data.quizzes : [];
+        const q = quizzes.find(x => x.date === today) || quizzes.filter(x => x.date <= today).slice(-1)[0];
+
+        let count;
+        if (left > 0) count = `<span class="toeic-days">${left}</span><span class="toeic-unit">天</span><p>距離考試</p>`;
+        else if (left === 0) count = `<span class="toeic-days toeic-days-text">今天考試</span><p>帶證件，加油</p>`;
+        else count = `<span class="toeic-days toeic-days-text">考完了</span><p>辛苦了</p>`;
+
+        const facts = [];
+        if (q) {
+          const label = q.date === today ? '今天的題本' : '最新的題本';
+          facts.push(`<li><span>${label}</span><strong>Day ${toeicEsc(q.day)}｜${toeicEsc(q.focus)}</strong>${q.done ? '<em class="is-ok">已對答案</em>' : ''}</li>`);
+        }
+        if (data) {
+          facts.push(`<li><span>完成題本</span><strong>${toeicEsc(data.doneDays)} / ${toeicEsc(data.issuedDays)} 份</strong></li>`);
+          if (data.words) facts.push(`<li><span>單字本</span><strong>${toeicEsc(data.words.todo)} 個還沒記住</strong>${data.words.done ? `<em>已記住 ${toeicEsc(data.words.done)} 個</em>` : ''}</li>`);
+          if (data.weakPart) facts.push(`<li><span>要加強</span><strong>Part ${toeicEsc(data.weakPart.part)} ${toeicEsc(data.weakPart.name)}</strong><em>${Math.round(data.weakPart.c / data.weakPart.t * 100)}%</em></li>`);
+        } else {
+          facts.push('<li><span>進度</span><strong>還沒有資料，明天早上出題後會出現</strong></li>');
+        }
+        const updated = data && data.updatedAt ? `進度更新於 ${toeicDate(data.updatedAt.slice(0, 10))}${toeicEsc(data.updatedAt.slice(11, 16))}` : '';
+
+        el.innerHTML = `
+          <div class="toeic-head">
+            <div class="toeic-heading">
+              <span class="toeic-icon"><i data-lucide="graduation-cap" size="18"></i></span>
+              <div>
+                <h2 class="toeic-title" id="toeic-title">多益 750</h2>
+                <p class="toeic-sub">${toeicDate(exam)}考試・每天 1 小時</p>
+              </div>
+            </div>
+            <a class="toeic-open" href="${toeicEsc(page)}" target="_blank" rel="noopener">打開練習頁面<i data-lucide="arrow-up-right" size="14"></i></a>
+          </div>
+          <div class="toeic-body">
+            <div class="toeic-count">${count}</div>
+            <div class="toeic-bars">
+              ${toeicBar('聽力', data && data.listening, goal.listening)}
+              ${toeicBar('閱讀', data && data.reading, goal.reading)}
+            </div>
+            <ul class="toeic-facts">${facts.join('')}</ul>
+          </div>
+          ${updated ? `<p class="toeic-foot">${updated}</p>` : ''}`;
+        el.hidden = false;
+        lucide.createIcons();
+      };
+
+      const loadToeicCard = async () => {
+        renderToeicCard(null);
+        try {
+          const res = await fetch(`data/toeic.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) renderToeicCard(await res.json());
+        } catch (err) {
+          console.warn('多益進度讀取失敗：', err);
+        }
+      };
+
       // ── 初始渲染 ─────────────────────────────────────
+      loadToeicCard();
       updateGymUI();
       renderCalendar();
       renderCustomModules();

@@ -1,0 +1,38 @@
+{
+ "updatedAt": "2026-12-02T17:11+08:00",
+ "exam": "2027-01-31",
+ "target": 750,
+ "page": "https://claude.ai/artifact/MAHki9v11sPmjMU9iTz3yx",
+ "goal": {
+  "listening": 0.75,
+  "reading": 0.7
+ },
+ "doneDays": 1,
+ "issuedDays": 1,
+ "listening": {
+  "c": 20,
+  "t": 25
+ },
+ "reading": {
+  "c": 19,
+  "t": 29
+ },
+ "weakPart": {
+  "part": 7,
+  "name": "閱讀理解",
+  "c": 5,
+  "t": 10
+ },
+ "words": {
+  "todo": 5,
+  "done": 0
+ },
+ "quizzes": [
+  {
+   "date": "2026-12-02",
+   "day": 1,
+   "focus": "詞性判斷＋WH 疑問句",
+   "done": true
+  }
+ ]
+}
