@@ -50,6 +50,9 @@
 
   <main>
     <div id="toast" role="alert" aria-live="polite"><span id="toast-msg"></span></div>
+    <div id="readonly-banner" class="readonly-banner" role="alert" hidden>
+      <i data-lucide="shield-alert" size="16"></i><span></span>
+    </div>
     <!-- 舊 view-dashboard 保留 id 供 JS 相容，不顯示 -->
     <div id="view-dashboard" style="display:none;"></div>
     <button id="btn-back-dash" style="display:none;"></button>
@@ -79,6 +82,9 @@
         <div class="sidebar-footer">
           <div class="nav-item nav-add" id="dash-btn-add">
             <i data-lucide="plus" size="16"></i><span>新增項目</span>
+          </div>
+          <div class="nav-item" id="btn-export-backup" title="把目前所有資料存成 JSON 檔">
+            <i data-lucide="download" size="16"></i><span>匯出備份</span>
           </div>
         </div>
       </nav>
@@ -852,6 +858,57 @@
         });
       };
 
+      // ── 資料守門 ──────────────────────────────────────
+      // 2026-12-02 加入。事故：某次載入時雲端讀取失敗，appData 退回預設值，
+      // 接著任何一個操作觸發 saveState，就把 93 筆預設口袋名單寫回雲端，
+      // 蓋掉累積半年的「吃過了」標記和自己新增的地點。
+      // 規則：只有「雲端讀取成功」才允許寫入雲端或本機暫存。讀不到就唯讀。
+      const LS_KEY = 'nexus_dashboard_v1';
+      const SNAP_PREFIX = 'nexus_snapshot_';
+      const SNAP_KEEP = 5;
+      let cloudLoaded = false;
+      let lastGoodPrint = null;
+
+      const setReadOnly = (msg) => {
+        cloudLoaded = false;
+        const b = document.getElementById('readonly-banner');
+        if (b) { b.querySelector('span').textContent = msg; b.hidden = false; }
+      };
+
+      // 各區塊的資料量，用來偵測異常縮減
+      const dataPrint = (d) => ({
+        '口袋名單': (d.pocketList || []).length,
+        '口袋名單的「吃過了」標記': (d.pocketList || []).filter(i => i.visited).length,
+        '口袋名單的備註': (d.pocketList || []).filter(i => i.note).length,
+        '健身房打卡': ((d.gym || {}).records || []).length,
+        '收藏字型': (d.fontCollection || []).length,
+        '自訂類別': (d.customModules || []).length,
+        '自訂項目': (d.dynamicEntries || []).length
+      });
+
+      // 整批歸零，或一次少掉三成以上（且不只一兩筆）才算異常。
+      // 日常刪一筆打卡、刪一個地點不會跳確認。
+      const shrinkWarnings = (d) => {
+        if (!lastGoodPrint) return [];
+        const now = dataPrint(d), out = [];
+        Object.keys(now).forEach(k => {
+          const before = lastGoodPrint[k], after = now[k];
+          if (before <= 0 || after >= before) return;
+          const lost = before - after;
+          if (after === 0 || (lost > 2 && lost / before > 0.3)) out.push(`　・${k}：${before} → ${after}`);
+        });
+        return out;
+      };
+
+      // 每次成功同步留一份本機快照，只保留最近 SNAP_KEEP 份
+      const saveSnapshot = () => {
+        try {
+          localStorage.setItem(SNAP_PREFIX + new Date().toISOString().replace(/[:.]/g, '-'), JSON.stringify(appData));
+          const keys = Object.keys(localStorage).filter(k => k.startsWith(SNAP_PREFIX)).sort();
+          while (keys.length > SNAP_KEEP) localStorage.removeItem(keys.shift());
+        } catch (e) { console.warn('本機快照失敗：', e); }
+      };
+
       // ── 從 JSONBin 載入 ───────────────────────────────
       showToast('雲端資料載入中…', 'basic', 0);
       try {
@@ -863,26 +920,54 @@
         const record = json.record;
         if (record && Object.keys(record).some(k => k !== 'initialized')) {
           migrateAppData(record);
+          cloudLoaded = true;
           showToast('已從雲端載入', 'success');
         } else {
+          // 雲端是空的。可能是全新的 bin，也可能是出過事，所以不自動寫入。
           migrateAppData({});
-          await fetch(JSONBIN_URL, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
-            body: JSON.stringify(appData)
-          });
-          showToast('已初始化雲端資料', 'success');
+          if (localStorage.getItem(LS_KEY)) {
+            setReadOnly('雲端資料是空的，但本機有暫存。為避免覆蓋，已停止同步，請先確認狀況再手動還原。');
+          } else if (window.confirm('雲端沒有任何資料。要以空白資料初始化嗎？\n\n如果你原本就有資料，請按取消，不要初始化。')) {
+            const put = await fetch(JSONBIN_URL, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
+              body: JSON.stringify(appData)
+            });
+            if (!put.ok) throw new Error(`HTTP ${put.status}`);
+            cloudLoaded = true;
+            showToast('已初始化雲端資料', 'success');
+          } else {
+            setReadOnly('已取消初始化，目前是唯讀模式，所有修改都不會被儲存。');
+          }
         }
       } catch (err) {
         console.error('JSONBin 讀取失敗：', err);
-        showToast('雲端連線失敗，使用本機暫存', 'warning');
-        const local = localStorage.getItem('nexus_dashboard_v1');
-        migrateAppData(local ? JSON.parse(local) : {});
+        // 讀不到雲端就絕對不寫本機暫存，否則殘缺的資料會變成下一次的「本機暫存」
+        let local = null;
+        try { local = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { local = null; }
+        migrateAppData(local || {});
+        setReadOnly(local
+          ? '雲端連線失敗，畫面上是本機暫存的資料。為避免覆蓋雲端，目前是唯讀模式，請重新整理再試。'
+          : '雲端連線失敗，而本機沒有暫存。畫面上是程式的預設資料，不是你的資料。目前是唯讀模式，請重新整理再試。');
+      }
+      if (cloudLoaded) {
+        lastGoodPrint = dataPrint(appData);
+        try { localStorage.setItem(LS_KEY, JSON.stringify(appData)); } catch (e) { console.warn(e); }
+        saveSnapshot();
       }
 
       // ── 儲存 ─────────────────────────────────────────
       const saveState = async () => {
-        localStorage.setItem('nexus_dashboard_v1', JSON.stringify(appData));
+        if (!cloudLoaded) {
+          showToast('雲端未載入，為保護資料已停止儲存', 'danger', 6000);
+          return;
+        }
+        const warn = shrinkWarnings(appData);
+        if (warn.length && !window.confirm('偵測到資料大幅減少，確定要儲存嗎？\n\n' + warn.join('\n') + '\n\n如果你沒有刻意刪除這些資料，請按取消，然後重新整理頁面。')) {
+          showToast('已取消儲存，請重新整理頁面', 'warning', 6000);
+          return;
+        }
+        localStorage.setItem(LS_KEY, JSON.stringify(appData));
         try {
           const res = await fetch(JSONBIN_URL, {
             method: 'PUT',
@@ -890,12 +975,49 @@
             body: JSON.stringify(appData)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          lastGoodPrint = dataPrint(appData);
+          saveSnapshot();
           showToast('已同步至雲端', 'success');
         } catch (err) {
           console.error('JSONBin 儲存失敗：', err);
           showToast('雲端儲存失敗，已存本機', 'warning');
         }
       };
+
+      // ── 匯出備份 ──────────────────────────────────────
+      const exportBackup = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
+        a.download = `dashboard-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('已匯出備份檔', 'success');
+      };
+      document.getElementById('btn-export-backup').addEventListener('click', exportBackup);
+
+      // ── 開著 Modal 時鎖住背景捲動 ──────────────────────
+      // 原本沒有鎖，Modal 開著還能捲後面的頁面。這裡用固定定位鎖住 body，
+      // 捲軸軌道因為 CSS 的 overflow-y: scroll 一直都在，所以畫面不會位移。
+      // 用 MutationObserver 統一監看，就不必在每個開關 Modal 的地方各加一次。
+      let savedScroll = 0;
+      const setScrollLock = (on) => {
+        const locked = document.body.classList.contains('scroll-locked');
+        if (on && !locked) {
+          savedScroll = window.scrollY;
+          document.body.style.top = `-${savedScroll}px`;
+          document.body.classList.add('scroll-locked');
+        } else if (!on && locked) {
+          document.body.classList.remove('scroll-locked');
+          document.body.style.top = '';
+          window.scrollTo(0, savedScroll);
+        }
+      };
+      const lockObserver = new MutationObserver(() => {
+        setScrollLock(!!document.querySelector('.modal-overlay.active'));
+      });
+      document.querySelectorAll('.modal-overlay').forEach(o =>
+        lockObserver.observe(o, { attributes: true, attributeFilter: ['class'] })
+      );
 
       // ════════════════════════════════════════════════
       // 主健身會籍卡片

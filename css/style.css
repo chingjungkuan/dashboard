@@ -139,6 +139,23 @@
   padding: 0;
 }
 
+/* 捲軸永遠留一條軌道的寬度。
+   不這樣做的話，切換分頁或按篩選改變內容高度時，捲軸會跟著出現／消失，
+   版面寬度就跟著跳 ~15px（macOS 設成「總是顯示捲軸」或接滑鼠時特別明顯）。
+   overflow-y 是給不支援 scrollbar-gutter 的舊版 Safari 的保底，兩者不會重複佔空間。 */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+/* 開著 Modal 時不讓背景跟著捲動，不然後面的頁面還能滑動，很怪。
+   上面那條規則讓捲軸軌道永遠在，所以這裡改用固定定位鎖住 body，
+   寬度不會變、畫面也不會位移。捲動位置由 JS 記住，關閉時還原。 */
+body.scroll-locked {
+  position: fixed;
+  width: 100%;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   background-color: var(--bg-dark);
@@ -289,7 +306,6 @@ main {
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  margin-bottom: var(--spacing-3);
 }
 .bar-label {
   width: 80px;
@@ -2165,7 +2181,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   display: flex;
   gap: var(--spacing-3);
   align-items: stretch;
-  margin-bottom: var(--spacing-3);
 }
 .font-lang-col {
   display: flex;
@@ -2196,7 +2211,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   border-radius: var(--radius-sm);
   padding: 3px;
   width: fit-content;
-  margin-bottom: var(--spacing-3);
 }
 .font-lang-btn {
   padding: 4px 16px;
@@ -2381,7 +2395,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--color-muted-foreground);
-  margin-bottom: var(--spacing-3);
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
@@ -2661,14 +2674,12 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   width: 100%;
   box-sizing: border-box;
   font-size: var(--font-size-lg);
-  margin-bottom: var(--spacing-3);
 }
 
 .font-filter-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: var(--spacing-3);
 }
 
 .font-filter-btn {
@@ -2710,7 +2721,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   color: var(--color-foreground);
   padding-bottom: var(--spacing-3);
   border-bottom: 1px solid var(--color-border);
-  margin-bottom: var(--spacing-3);
   min-height: 2.2rem;
   overflow: hidden;
   white-space: nowrap;
@@ -2779,3 +2789,25 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
   .modal { max-width: 100%; margin: 0 var(--spacing-3); }
 }
+/* ── 唯讀模式橫幅 ──────────────────────────────────────
+   雲端讀取失敗時出現，說明畫面上的資料不可信、修改不會被儲存。
+   2026-12-02 加入，對應「載入失敗卻把預設值寫回雲端」的事故。 */
+.readonly-banner {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  margin: var(--spacing-3) var(--spacing-3) 0;
+  border: 1px solid rgba(255, 0, 85, 0.45);
+  border-left: 3px solid var(--color-destructive);
+  border-radius: var(--radius-md, 8px);
+  background: rgba(255, 0, 85, 0.14);
+  color: #ffe3ec;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.readonly-banner[hidden] { display: none; }
+.readonly-banner i { flex-shrink: 0; margin-top: 2px; }
