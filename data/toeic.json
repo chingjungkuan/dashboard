@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03T10:01+08:00",
+ "updatedAt": "2026-12-04T11:34+08:00",
  "exam": "2027-02-21",
  "target": 750,
  "page": "https://claude.ai/artifact/MAHki9v11sPmjMU9iTz3yx",
@@ -7,15 +7,15 @@
   "listening": 0.75,
   "reading": 0.7
  },
- "doneDays": 1,
- "issuedDays": 2,
+ "doneDays": 2,
+ "issuedDays": 3,
  "listening": {
-  "c": 20,
-  "t": 25
+  "c": 32,
+  "t": 44
  },
  "reading": {
-  "c": 19,
-  "t": 29
+  "c": 28,
+  "t": 44
  },
  "weakPart": {
   "part": 7,
@@ -24,7 +24,7 @@
   "t": 10
  },
  "words": {
-  "todo": 5,
+  "todo": 10,
   "done": 0
  },
  "quizzes": [
@@ -38,6 +38,24 @@
    "date": "2026-12-03",
    "day": 2,
    "focus": "時態＋Yes/No 疑問句",
+   "done": true
+  },
+  {
+   "date": "2026-12-04",
+   "day": 3,
+   "focus": "被動語態＋選擇疑問句",
+   "done": false
+  },
+  {
+   "date": "2026-12-05",
+   "day": 4,
+   "focus": "連接詞與介係詞＋附加問句",
+   "done": false
+  },
+  {
+   "date": "2026-12-06",
+   "day": 5,
+   "focus": "週複習：時態與細節題",
    "done": false
   }
  ]
