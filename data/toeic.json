@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-04T11:34+08:00",
+ "updatedAt": "2026-12-04T17:11+08:00",
  "exam": "2027-02-21",
  "target": 750,
  "page": "https://claude.ai/artifact/MAHki9v11sPmjMU9iTz3yx",
@@ -7,24 +7,24 @@
   "listening": 0.75,
   "reading": 0.7
  },
- "doneDays": 2,
+ "doneDays": 3,
  "issuedDays": 3,
  "listening": {
-  "c": 32,
-  "t": 44
+  "c": 57,
+  "t": 75
  },
  "reading": {
-  "c": 28,
-  "t": 44
+  "c": 64,
+  "t": 87
  },
  "weakPart": {
-  "part": 7,
-  "name": "閱讀理解",
-  "c": 5,
-  "t": 10
+  "part": 3,
+  "name": "簡短對話",
+  "c": 18,
+  "t": 27
  },
  "words": {
-  "todo": 10,
+  "todo": 16,
   "done": 0
  },
  "quizzes": [
@@ -44,7 +44,7 @@
    "date": "2026-12-04",
    "day": 3,
    "focus": "被動語態＋選擇疑問句",
-   "done": false
+   "done": true
   },
   {
    "date": "2026-12-05",
