@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T10:22+08:00",
+ "updatedAt": "2026-12-08T10:16+08:00",
  "exam": "2027-02-21",
  "target": 750,
  "page": "https://claude.ai/artifact/MAHki9v11sPmjMU9iTz3yx",
@@ -7,24 +7,24 @@
   "listening": 0.75,
   "reading": 0.7
  },
- "doneDays": 5,
- "issuedDays": 6,
+ "doneDays": 6,
+ "issuedDays": 7,
  "listening": {
-  "c": 100,
-  "t": 125
+  "c": 121,
+  "t": 150
  },
  "reading": {
-  "c": 108,
-  "t": 145
+  "c": 127,
+  "t": 174
  },
  "weakPart": {
   "part": 5,
   "name": "句子填空",
-  "c": 52,
-  "t": 75
+  "c": 61,
+  "t": 90
  },
  "words": {
-  "todo": 24,
+  "todo": 29,
   "done": 0
  },
  "quizzes": [
@@ -62,6 +62,12 @@
    "date": "2026-12-07",
    "day": 6,
    "focus": "關係代名詞＋直述句回應",
+   "done": true
+  },
+  {
+   "date": "2026-12-08",
+   "day": 7,
+   "focus": "代名詞與數量詞＋提議與請求",
    "done": false
   }
  ]
