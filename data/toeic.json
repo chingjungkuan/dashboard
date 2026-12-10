@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T11:38+08:00",
+ "updatedAt": "2026-12-10T14:58+08:00",
  "exam": "2027-02-21",
  "target": 750,
  "page": "https://claude.ai/artifact/MAHki9v11sPmjMU9iTz3yx",
@@ -7,24 +7,24 @@
   "listening": 0.75,
   "reading": 0.7
  },
- "doneDays": 7,
- "issuedDays": 8,
+ "doneDays": 8,
+ "issuedDays": 9,
  "listening": {
-  "c": 140,
-  "t": 175
+  "c": 158,
+  "t": 200
  },
  "reading": {
-  "c": 145,
-  "t": 203
+  "c": 168,
+  "t": 232
  },
  "weakPart": {
   "part": 5,
   "name": "句子填空",
-  "c": 70,
-  "t": 105
+  "c": 83,
+  "t": 120
  },
  "words": {
-  "todo": 37,
+  "todo": 47,
   "done": 0
  },
  "quizzes": [
@@ -74,6 +74,12 @@
    "date": "2026-12-09",
    "day": 8,
    "focus": "比較級＋What／How 疑問句",
+   "done": true
+  },
+  {
+   "date": "2026-12-10",
+   "day": 9,
+   "focus": "動名詞與不定詞＋Why 疑問句",
    "done": false
   }
  ]
